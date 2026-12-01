@@ -71,20 +71,23 @@ var inApp = /Instagram|FBAN|FBAV|KAKAOTALK|NAVER/i.test(ua);
 if (isIOS && inApp) document.getElementById("tip").style.display = "block";
 
 function webUrl(it){ return "https://www.coupang.com/vp/products/" + it.pid + "?vendorItemId=" + it.vid; }
-function appUrl(it){
-  var w = webUrl(it);
-  if (isAndroid) {
-    return "intent://www.coupang.com/vp/products/" + it.pid + "?vendorItemId=" + it.vid +
-      "#Intent;scheme=https;package=com.coupang.mobile;S.browser_fallback_url=" + encodeURIComponent(w) + ";end";
-  }
-  return w;
+// 쿠팡 파트너스 링크(link.coupang.com)와 같은 방식: 쿠팡 앱 전용 주소(coupang://)를 자바스크립트로 연다
+function schemeUrl(it){ return "coupang://product?pId=" + it.pid + "&vendorItemId=" + it.vid; }
+function appUrl(it){ return webUrl(it); }
+var fbTimer = null;
+document.addEventListener("visibilitychange", function(){ if (document.hidden && fbTimer) { clearTimeout(fbTimer); fbTimer = null; } });
+function openCoupang(it){
+  var t0 = Date.now();
+  window.location = schemeUrl(it);
+  // 앱이 없거나 안 열리면 2.5초 뒤 쿠팡 웹으로
+  fbTimer = setTimeout(function(){ if (!document.hidden && Date.now() - t0 < 6000) location.href = webUrl(it); }, 2500);
 }
 function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
 
 var list = document.getElementById("list");
 list.innerHTML = ITEMS.map(function(it){
   return '<li id="n' + it.no + '" data-s="' + esc((it.no + " " + it.name + " " + it.kw).toLowerCase()) + '" data-no="' + it.no + '">' +
-    '<a class="item" href="' + esc(appUrl(it)) + '" rel="noopener">' +
+    '<a class="item" data-no="' + it.no + '" href="' + esc(appUrl(it)) + '" rel="noopener">' +
       '<div class="thumb"><img src="' + esc(it.img) + '" alt="' + esc(it.name) + '" loading="lazy"><span class="no">' + it.no + '</span></div>' +
       '<div class="txt"><div class="name">' + it.no + '. ' + esc(it.name) + '</div>' +
       '<div class="go">👉 <b>클릭</b>하면 쿠팡으로 <span class="kw">' + esc(it.kw) + '</span></div></div>' +
@@ -92,6 +95,14 @@ list.innerHTML = ITEMS.map(function(it){
     '</a></li>';
 }).join("");
 
+list.addEventListener("click", function(e){
+  var a = e.target.closest ? e.target.closest("a.item") : null;
+  if (!a) return;
+  var n = +a.getAttribute("data-no"), it = ITEMS.filter(function(x){ return x.no === n; })[0];
+  if (!it) return;
+  e.preventDefault();
+  openCoupang(it);
+});
 var q = document.getElementById("q"), count = document.getElementById("count"), empty = document.getElementById("empty");
 function filter(){
   var v = q.value.trim().toLowerCase(), shown = 0;
