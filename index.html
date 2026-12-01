@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>이랑플러스 상품 링크</title>
+<meta name="description" content="이랑플러스 인스타에서 본 반려용품, 번호로 찾아 쿠팡에서 바로 보기">
+<meta property="og:title" content="이랑플러스 · 인스타 상품 모음">
+<meta property="og:description" content="게시물 번호를 찾아 누르면 쿠팡 앱으로 바로 열려요">
+<style>
+:root{--navy:#1f2a44;--navy2:#2c3a5c;--cream:#f7f1e3;--card:#fffdf7;--gold:#c9a24b;--ink:#2a2a2a;--sub:#6b6457;--line:#e6dcc4}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--cream);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:480px;margin:0 auto;padding:0 16px 40px}
+header{background:var(--navy);color:var(--cream);text-align:center;padding:28px 16px 22px;border-bottom:3px solid var(--gold)}
+.logo{width:58px;height:58px;border-radius:50%;margin:0 auto 10px;background:var(--cream);color:var(--navy);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:22px;border:2px solid var(--gold)}
+.logo b{color:var(--gold)}
+header h1{font-size:19px;letter-spacing:-.3px}
+header p{font-size:13px;opacity:.85;margin-top:6px;line-height:1.5}
+.tip{display:none;margin:14px 0 0;background:#fff4d6;border:1px solid var(--gold);border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.5;color:#5a4610}
+.search{position:sticky;top:0;z-index:5;background:var(--cream);padding:14px 0 10px}
+.search input{width:100%;font-size:16px;padding:13px 16px 13px 42px;border:1.5px solid var(--navy);border-radius:999px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%231f2a44' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-3.5-3.5'/%3E%3C/svg%3E") no-repeat 15px center;outline:none;color:var(--ink)}
+.search input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(201,162,75,.25)}
+.count{font-size:12px;color:var(--sub);margin:8px 4px 0}
+ul{list-style:none}
+li{margin-top:10px}
+a.item{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 12px 10px 10px;text-decoration:none;color:inherit;box-shadow:0 1px 3px rgba(31,42,68,.06);transition:transform .08s}
+a.item:active{transform:scale(.98)}
+li.hit a.item{border-color:var(--gold);box-shadow:0 0 0 3px rgba(201,162,75,.35)}
+.thumb{position:relative;flex:0 0 72px;height:72px;border-radius:12px;overflow:hidden;background:#fff}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.no{position:absolute;left:0;top:0;background:var(--navy);color:var(--cream);font-size:12px;font-weight:800;padding:3px 7px;border-bottom-right-radius:10px}
+.txt{flex:1;min-width:0}
+.name{font-size:15px;font-weight:700;line-height:1.35;word-break:keep-all}
+.go{margin-top:5px;font-size:13px;color:var(--navy2)}
+.go b{color:#b0472f}
+.kw{display:inline-block;background:var(--navy);color:var(--cream);border-radius:6px;padding:1px 6px;font-size:12px;margin-left:2px}
+.arrow{flex:0 0 auto;color:var(--gold);font-size:22px;font-weight:700}
+.empty{display:none;text-align:center;color:var(--sub);font-size:14px;padding:30px 0}
+footer{text-align:center;font-size:12px;color:var(--sub);margin-top:28px;line-height:1.7}
+footer a{color:var(--navy2)}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">R<b>+</b></div>
+  <h1>이랑플러스 · 반려용품</h1>
+  <p>인스타 게시물에서 본 <b>번호</b>나 상품 이름을 찾아<br>누르면 쿠팡에서 바로 열려요 🐾</p>
+</header>
+<div class="wrap">
+  <div class="tip" id="tip">📱 아이폰은 안 열리면 오른쪽 위 <b>⋯</b> 를 누르고 <b>외부 브라우저로 열기</b>를 고른 뒤 다시 눌러 주세요.</div>
+  <div class="search"><input id="q" type="search" inputmode="search" placeholder="번호 또는 상품 이름 검색 (예: 3, 숨숨)" aria-label="번호 또는 상품 이름 검색" autocomplete="off"></div>
+  <p class="count" id="count"></p>
+  <ul id="list"></ul>
+  <p class="empty" id="empty">찾는 상품이 없어요. 번호를 다시 확인해 주세요 🙏</p>
+  <footer>판매자: 이랑플러스(이랑) · 상품 정보와 가격은 쿠팡 화면 기준<br>인스타 <a href="https://www.instagram.com/irang_plus/">@irang_plus</a></footer>
+</div>
+<script>
+// 새 상품은 맨 위에 추가(번호는 하나씩 늘림). pid=쿠팡 상품번호, vid=vendorItemId
+var ITEMS = [
+  {no:5, name:"고양이 낚시대 깃털 폼볼 장난감 2종 세트", kw:"낚시대", img:"img/05.jpg", pid:"9849633801", vid:"96411279561"},
+  {no:4, name:"강아지 배변봉투 480매 (240매×2) 산책용", kw:"배변봉투", img:"img/04.jpg", pid:"9848043884", vid:"96406978703"},
+  {no:3, name:"샤샤 고양이 스크래쳐 1M 통판 초대형 양면", kw:"스크래쳐", img:"img/03.jpg", pid:"9853568425", vid:"96406561701"},
+  {no:2, name:"도넛 고양이 숨숨집 60cm 다크그레이", kw:"숨숨", img:"img/02.jpg", pid:"9853568561", vid:"96406975348"},
+  {no:1, name:"도넛 고양이 숨숨집 60cm 핑크", kw:"숨숨", img:"img/01.jpg", pid:"9853568656", vid:"96407003547"}
+];
+var ua = navigator.userAgent || "";
+var isAndroid = /Android/i.test(ua);
+var isIOS = /iPhone|iPad|iPod/i.test(ua);
+var inApp = /Instagram|FBAN|FBAV|KAKAOTALK|NAVER/i.test(ua);
+if (isIOS && inApp) document.getElementById("tip").style.display = "block";
+
+function webUrl(it){ return "https://www.coupang.com/vp/products/" + it.pid + "?vendorItemId=" + it.vid; }
+function appUrl(it){
+  var w = webUrl(it);
+  if (isAndroid) {
+    return "intent://www.coupang.com/vp/products/" + it.pid + "?vendorItemId=" + it.vid +
+      "#Intent;scheme=https;package=com.coupang.mobile;S.browser_fallback_url=" + encodeURIComponent(w) + ";end";
+  }
+  return w;
+}
+function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
+
+var list = document.getElementById("list");
+list.innerHTML = ITEMS.map(function(it){
+  return '<li id="n' + it.no + '" data-s="' + esc((it.no + " " + it.name + " " + it.kw).toLowerCase()) + '" data-no="' + it.no + '">' +
+    '<a class="item" href="' + esc(appUrl(it)) + '" rel="noopener">' +
+      '<div class="thumb"><img src="' + esc(it.img) + '" alt="' + esc(it.name) + '" loading="lazy"><span class="no">' + it.no + '</span></div>' +
+      '<div class="txt"><div class="name">' + it.no + '. ' + esc(it.name) + '</div>' +
+      '<div class="go">👉 <b>클릭</b>하면 쿠팡으로 <span class="kw">' + esc(it.kw) + '</span></div></div>' +
+      '<span class="arrow">›</span>' +
+    '</a></li>';
+}).join("");
+
+var q = document.getElementById("q"), count = document.getElementById("count"), empty = document.getElementById("empty");
+function filter(){
+  var v = q.value.trim().toLowerCase(), shown = 0;
+  [].forEach.call(list.children, function(li){
+    var ok = !v || (/^\d+$/.test(v) ? li.getAttribute("data-no") === v : li.getAttribute("data-s").indexOf(v) > -1);
+    li.style.display = ok ? "" : "none";
+    li.classList.toggle("hit", !!v && ok);
+    if (ok) shown++;
+  });
+  count.textContent = v ? ("찾은 상품 " + shown + "개") : ("전체 " + ITEMS.length + "개 · 최신 번호가 맨 위");
+  empty.style.display = shown ? "none" : "block";
+}
+q.addEventListener("input", filter);
+// 주소 끝 #3 또는 ?n=3 이면 그 번호만 바로 보여 줌
+var m = (location.hash.match(/^#n?(\d+)$/) || location.search.match(/[?&]n=(\d+)/));
+if (m) { q.value = m[1]; }
+filter();
+</script>
+</body>
+</html>
